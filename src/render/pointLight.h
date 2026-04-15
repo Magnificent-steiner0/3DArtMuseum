@@ -34,18 +34,31 @@ public:
         k_q = quadratic;
         lightNumber = num;
     }
-    void setUpPointLight(Shader& lightingShader)
+    void setUpPointLight(Shader& lightingShader) const
     {
         lightingShader.use();
 
-        lightingShader.setVec3("pointLight.position", position);
-        lightingShader.setVec3("pointLight.ambient", ambientOn * ambient);
-        lightingShader.setVec3("pointLight.diffuse", diffuseOn * diffuse);
-        lightingShader.setVec3("pointLight.specular", specularOn * specular);
-        lightingShader.setFloat("pointLight.k_c", k_c);
-        lightingShader.setFloat("pointLight.k_l", k_l);
-        lightingShader.setFloat("pointLight.k_q", k_q);
-
+        if (lightNumber < 0)
+        {
+            lightingShader.setVec3("pointLight.position", position);
+            lightingShader.setVec3("pointLight.ambient", ambientOn * ambient);
+            lightingShader.setVec3("pointLight.diffuse", diffuseOn * diffuse);
+            lightingShader.setVec3("pointLight.specular", specularOn * specular);
+            lightingShader.setFloat("pointLight.k_c", k_c);
+            lightingShader.setFloat("pointLight.k_l", k_l);
+            lightingShader.setFloat("pointLight.k_q", k_q);
+        }
+        else
+        {
+            std::string lightName = "pointLights[" + std::to_string(lightNumber) + "]";
+            lightingShader.setVec3(lightName + ".position", position);
+            lightingShader.setVec3(lightName + ".ambient", ambientOn * ambient);
+            lightingShader.setVec3(lightName + ".diffuse", diffuseOn * diffuse);
+            lightingShader.setVec3(lightName + ".specular", specularOn * specular);
+            lightingShader.setFloat(lightName + ".k_c", k_c);
+            lightingShader.setFloat(lightName + ".k_l", k_l);
+            lightingShader.setFloat(lightName + ".k_q", k_q);
+        }
     }
     void turnOff()
     {
@@ -83,6 +96,12 @@ public:
     {
         specularOn = 0.0;
     }
+    
+    bool isOn() const
+    {
+        return ambientOn > 0.0 || diffuseOn > 0.0 || specularOn > 0.0;
+    }
+    
 private:
     float ambientOn = 1.0;
     float diffuseOn = 1.0;

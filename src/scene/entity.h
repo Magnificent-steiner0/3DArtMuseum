@@ -20,10 +20,27 @@ public:
 
     void render(Shader& shader)
     {
-        shader.use();
-        material.setMaterialProperties(shader);
-        shader.setMat4("model", transform.getModelMatrix());
+        // Set model matrix
+        glm::mat4 model = transform.getModelMatrix();
+        shader.setMat4("model", model);
+        
+        // Set material properties
+        material.setUniforms(shader);
+
+        if (material.hasTexture)
+        {
+            glActiveTexture(GL_TEXTURE0);
+            glBindTexture(GL_TEXTURE_2D, material.diffuseMap);
+            shader.setInt("material.diffuseMap", 0);
+        }
+        
+        // Draw the mesh
         mesh->draw();
+
+        if (material.hasTexture)
+        {
+            glBindTexture(GL_TEXTURE_2D, 0); // unbind texture after drawing
+        }
     }
 };
 

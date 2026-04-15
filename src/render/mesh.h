@@ -27,7 +27,7 @@ public:
     void setupMesh(const std::vector<float>& vertices, const std::vector<unsigned int>& indices = std::vector<unsigned int>())
     {
         useIndices = !indices.empty();
-        vertexCount = vertices.size() / 6;
+        vertexCount = vertices.size() / 8;
         indexCount = indices.size();
 
         glGenVertexArrays(1, &VAO);
@@ -41,15 +41,29 @@ public:
         if (useIndices)
         {
             glGenBuffers(1, &EBO);
+            // Upload index data
             glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
-            glBufferData(GL_ELEMENT_ARRAY_BUFFER, indices.size() * sizeof(unsigned int), indices.data(), GL_STATIC_DRAW);
+            glBufferData(GL_ELEMENT_ARRAY_BUFFER,
+                         indices.size() * sizeof(unsigned int),
+                         indices.data(), GL_STATIC_DRAW);
         }
 
-        glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void*)0);
+        // Position attribute (location = 0)
+        glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE,
+                             8 * sizeof(float), (void*)0);
         glEnableVertexAttribArray(0);
 
-        glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void*)(3 * sizeof(float)));
+        // Normal attribute (location = 1)
+        glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE,
+                             8 * sizeof(float),
+                             (void*)(3 * sizeof(float)));
         glEnableVertexAttribArray(1);
+
+        // Texture Coordinate attribute (location = 2)
+        glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE,
+                             8 * sizeof(float),
+                             (void*)(6 * sizeof(float)));
+        glEnableVertexAttribArray(2);
 
         glBindVertexArray(0);
     }

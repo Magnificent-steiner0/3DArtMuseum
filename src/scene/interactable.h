@@ -7,6 +7,13 @@
 #include <functional>
 #include "entity.h"
 
+enum InteractionType
+{
+    DOOR,
+    ROTATABLE_OBJECT,
+    SAILBOAT_ANIMATION
+};
+
 class Interactable
 {
 public:
@@ -18,11 +25,16 @@ public:
     float openAngle;
     float closeAngle;
     glm::vec3 rotationAxis;
+    InteractionType type;
+    float currentRotation;
+    float rotationSpeed;
     std::function<void()> onInteract;
+    bool isSpinning;
 
-    Interactable(std::shared_ptr<Entity> ent, glm::vec3 pos, const std::string& n)
+    Interactable(std::shared_ptr<Entity> ent, glm::vec3 pos, const std::string& n, InteractionType t = DOOR)
         : entity(ent), position(pos), hingePoint(pos), name(n), isOpen(false), 
-          openAngle(90.0f), closeAngle(0.0f), rotationAxis(0.0f, 1.0f, 0.0f)
+          openAngle(90.0f), closeAngle(0.0f), rotationAxis(0.0f, 1.0f, 0.0f),
+          type(t), currentRotation(0.0f), rotationSpeed(30.0f), isSpinning(false)
     {
     }
 
@@ -37,6 +49,13 @@ public:
             hingePoint = position;
     }
 
+    void setRotatableProperties(float speed = 30.0f, glm::vec3 axis = glm::vec3(0.0f, 1.0f, 0.0f))
+    {
+        type = ROTATABLE_OBJECT;
+        rotationSpeed = speed;
+        rotationAxis = axis;
+    }
+
     void interact()
     {
         if (onInteract)
@@ -45,7 +64,22 @@ public:
         }
         else
         {
-            toggleDoor();
+            if (type == DOOR)
+                toggleDoor();
+            else if (type == ROTATABLE_OBJECT)
+                isSpinning = !isSpinning;
+        }
+    }
+
+    void rotateObject(float deltaTime)
+    {
+        if (type == ROTATABLE_OBJECT)
+        {
+            currentRotation += rotationSpeed * deltaTime;
+            if (currentRotation >= 360.0f)
+                currentRotation -= 360.0f;
+            
+            entity->transform.rotation.y = currentRotation;
         }
     }
 
@@ -68,7 +102,7 @@ public:
         entity->transform.rotation.y = targetAngle;
     }
 
-    bool isInRange(const glm::vec3& cameraPos, float maxDistance = 5.0f)
+    bool isInRange(const glm::vec3& cameraPos, float maxDistance = 7.5f)
     {
         float distance = glm::length(cameraPos - position);
         return distance <= maxDistance;
@@ -83,3 +117,4 @@ public:
 };
 
 #endif
+
